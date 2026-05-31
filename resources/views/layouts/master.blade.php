@@ -16,6 +16,7 @@
         <div class="flex gap-6">
             <a href="/" class="text-gray-300 hover:text-purple-400 transition">Generate</a>
             <a href="/saved" class="text-gray-300 hover:text-purple-400 transition">Saved Posts</a>
+            <a href="{{ route('providers.index') }}" class="text-gray-300 hover:text-purple-400 transition">🤖 AI Providers</a>
         </div>
     </nav>
 

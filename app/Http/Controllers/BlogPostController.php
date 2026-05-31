@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AiProvider;
 use App\Models\BlogPost;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -10,7 +11,8 @@ class BlogPostController extends Controller
 {
     public function index()
     {
-        return view('blog.home');
+        $providers = AiProvider::where('is_active', 1)->get();
+        return view('blog.home', compact('providers'));
     }
 
     public function saved()
@@ -38,40 +40,81 @@ class BlogPostController extends Controller
     {
         $request->validate([
             'topic' => 'required|string|max:255',
-            'ai_provider' => 'required|in:gemini,groq,mistral',
+            'ai_provider' => 'required|exists:ai_providers,id',
             'tone' => 'required|in:professional,casual,creative',
         ]);
 
+        $providers = AiProvider::where('is_active', 1)->get();
+        $provider = AiProvider::findOrFail($request->ai_provider);
         $prompt = "Write a full blog post about: {$request->topic}.
-                   Tone: {$request->tone}.
-                   Include a title, introduction, main sections with headings, and a conclusion.
-                   Make it detailed and at least 500 words.";
+               Tone: {$request->tone}.
+               Include a title, introduction, main sections with headings, and a conclusion.
+               Make it detailed and at least 500 words.";
 
-        $result = match ($request->ai_provider) {
-            'gemini' => $this->callGemini($prompt),
-            'groq' => $this->callGroq($prompt),
-            'mistral' => $this->callMistral($prompt),
-        };
+        $result = $this->callProvider($provider, $prompt);
 
-        // If error returned don't save to DB
         if (! $result['success']) {
             return view('blog.home', [
                 'error' => $result['message'],
-                'provider' => $request->ai_provider,
+                'provider' => $provider->name,
                 'old_topic' => $request->topic,
                 'old_provider' => $request->ai_provider,
                 'old_tone' => $request->tone,
+                'providers'    => $providers,
             ]);
         }
 
         $post = BlogPost::create([
             'topic' => $request->topic,
-            'ai_provider' => $request->ai_provider,
+            'ai_provider' => $provider->name,
             'tone' => $request->tone,
             'content' => $result['content'],
         ]);
 
-        return view('blog.home', compact('post'));
+        return view('blog.home', compact('post', 'providers'));
+    }
+
+    private function callProvider(AiProvider $provider, string $prompt): array
+    {
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer '.$provider->api_key,
+                'Content-Type' => 'application/json',
+            ])->post($provider->api_url, [
+                'model' => $provider->model,
+                'messages' => [
+                    ['role' => 'user', 'content' => $prompt],
+                ],
+            ]);
+
+            if ($response->json('error')) {
+                return [
+                    'success' => false,
+                    'message' => $response->json('error.message') ?? 'Unknown error occurred.',
+                ];
+            }
+
+            // Use the response_path to extract the content dynamically
+            $content = data_get($response->json(), $provider->response_path);
+
+            if (! $content) {
+                return [
+                    'success' => false,
+                    'message' => 'Could not extract content from API response. Check the response path.',
+                ];
+            }
+
+            return [
+                'success' => true,
+                'content' => $content,
+            ];
+
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'message' => $e->getMessage(),
+            ];
+        }
     }
 
     private function callGemini(string $prompt): array

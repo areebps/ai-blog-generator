@@ -70,18 +70,26 @@
             {{-- AI Provider --}}
             <div class="mb-6">
                 <label class="block text-sm font-medium text-gray-300 mb-2">Select AI</label>
-                <div class="grid grid-cols-3 gap-4">
-                    @foreach (['gemini' => '✨ Google Gemini', 'groq' => '⚡ Groq', 'mistral' => '🌊 Mistral'] as $value => $label)
-                        <label class="cursor-pointer">
-                            <input type="radio" name="ai_provider" value="{{ $value }}" class="hidden peer"
-                                {{ old('ai_provider', $old_provider ?? 'gemini') == $value ? 'checked' : '' }}>
-                            <div
-                                class="text-center border border-gray-700 rounded-xl py-3 px-4 peer-checked:border-purple-500 peer-checked:bg-purple-500/10 hover:border-purple-400 transition">
-                                {{ $label }}
-                            </div>
-                        </label>
-                    @endforeach
-                </div>
+                {{-- @dump($providers) --}}
+                @if ($providers->isEmpty())
+                    <div class="bg-yellow-500/10 border border-yellow-500 text-yellow-400 px-4 py-3 rounded-xl">
+                        ⚠️ No active AI providers found.
+                        <a href="{{ route('providers.create') }}" class="underline">Add one here</a>
+                    </div>
+                @else
+                    <div class="grid grid-cols-3 gap-4">
+                        @foreach ($providers as $provider)
+                            <label class="cursor-pointer">
+                                <input type="radio" name="ai_provider" value="{{ $provider->id }}" class="hidden peer"
+                                    {{ old('ai_provider', $providers->first()->id) == $provider->id ? 'checked' : '' }}>
+                                <div
+                                    class="text-center border border-gray-700 rounded-xl py-3 px-4 peer-checked:border-purple-500 peer-checked:bg-purple-500/10 hover:border-purple-400 transition">
+                                    {{ $provider->name }}
+                                </div>
+                            </label>
+                        @endforeach
+                    </div>
+                @endif
                 @error('ai_provider')
                     <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
                 @enderror
