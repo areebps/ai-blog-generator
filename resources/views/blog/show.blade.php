@@ -25,7 +25,7 @@
 
         {{-- Content --}}
         <div class="text-gray-300 whitespace-pre-wrap leading-relaxed">
-            {{ $post->content }}
+            {!! $post->html_content !!}
         </div>
 
         {{-- Footer actions --}}
@@ -33,6 +33,13 @@
             <a href="/" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-xl transition text-sm">
                 ✨ Generate New Post
             </a>
+
+            {{-- ✅ Copy to Clipboard Button --}}
+            <button type="button" onclick="copyToClipboard()" id="copyBtn"
+                class="bg-gray-700 hover:bg-gray-600 text-white px-6 py-2 rounded-xl transition text-sm">
+                📋 Copy to Clipboard
+            </button>
+
             <form action="/saved/{{ $post->id }}" method="POST" class="inline">
                 @csrf
                 @method('DELETE')

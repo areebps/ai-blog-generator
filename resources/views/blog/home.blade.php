@@ -134,10 +134,14 @@
                     <span class="text-xs bg-gray-700 text-gray-300 px-3 py-1 rounded-full">{{ ucfirst($post->tone) }}</span>
                 </div>
             </div>
-            <div class="prose prose-invert max-w-none text-gray-300 whitespace-pre-wrap leading-relaxed">
+            <div id="postContent" class="prose prose-invert max-w-none text-gray-300 whitespace-pre-wrap leading-relaxed">
                 {{ $post->content }}
             </div>
             <div class="mt-6 flex gap-4">
+                <button onclick="copyToClipboard()" id="copyBtn"
+                    class="bg-gray-700 hover:bg-gray-600 text-white px-6 py-2 rounded-xl transition">
+                    📋 Copy to Clipboard
+                </button>
                 <a href="/saved" class="bg-gray-700 hover:bg-gray-600 text-white px-6 py-2 rounded-xl transition">
                     View Saved Posts
                 </a>

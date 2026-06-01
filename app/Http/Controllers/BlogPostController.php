@@ -7,6 +7,7 @@ use App\Models\BlogPost;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 
+use Illuminate\Support\Str;
 class BlogPostController extends Controller
 {
     public function index()
@@ -32,7 +33,7 @@ class BlogPostController extends Controller
     public function show($id)
     {
         $post = BlogPost::findOrFail($id);
-
+        $post->html_content = Str::markdown($post->content);
         return view('blog.show', compact('post'));
     }
 
