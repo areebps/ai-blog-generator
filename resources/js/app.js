@@ -1,3 +1,5 @@
+import Alpine from 'alpinejs';
+
 function copyToClipboard() {
     const content = document.getElementById('postContent').innerText;
     navigator.clipboard.writeText(content).then(() => {
@@ -13,4 +15,19 @@ function copyToClipboard() {
     });
 }
 
+function initGenerateForm() {
+    const form = document.getElementById('generateForm');
+    if (!form) return; // only runs on pages that have the form
+
+    form.addEventListener('submit', function () {
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+    });
+}
+
 window.copyToClipboard = copyToClipboard;
+window.Alpine = Alpine;
+Alpine.start();
+
+document.addEventListener('DOMContentLoaded', initGenerateForm);

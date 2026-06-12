@@ -37,7 +37,10 @@
                                 class="text-xs bg-gray-700 text-gray-300 px-3 py-1 rounded-full">{{ ucfirst($post->tone) }}</span>
                         </div>
                     </div>
-                    <p class="text-gray-400 text-sm line-clamp-3">{{ $post->content }}</p>
+                    <p class="text-gray-400 text-sm line-clamp-3">
+                        {{-- {{ $post->content }} --}}
+                        {!! Str::markdown($post->content) !!}
+                    </p>
                     <div class="flex gap-3 mt-4">
                         <a href="/saved/{{ $post->id }}" class="text-purple-400 hover:underline text-sm">Read more</a>
                         <form action="/saved/{{ $post->id }}" method="POST" class="inline">

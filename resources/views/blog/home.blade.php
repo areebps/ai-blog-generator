@@ -53,7 +53,7 @@
 
     {{-- Form --}}
     <div class="bg-gray-900 rounded-2xl p-8 border border-gray-800 mb-10">
-        <form action="/generate" method="POST">
+        <form action="/generate" method="POST" id="generateForm">
             @csrf
 
             {{-- Topic --}}
@@ -135,7 +135,8 @@
                 </div>
             </div>
             <div id="postContent" class="prose prose-invert max-w-none text-gray-300 whitespace-pre-wrap leading-relaxed">
-                {{ $post->content }}
+                {{-- {{ $post->content }} --}}
+                {!! Str::markdown($post->content) !!}
             </div>
             <div class="mt-6 flex gap-4">
                 <button onclick="copyToClipboard()" id="copyBtn"
@@ -148,4 +149,25 @@
             </div>
         </div>
     @endisset
+
+    {{-- Loading Overlay --}}
+    <div id="loadingOverlay"
+        class="fixed inset-0 z-50 flex-col items-center justify-center bg-gray-950/90 backdrop-blur-sm hidden">
+        <div class="flex flex-col items-center gap-6">
+            {{-- Spinner --}}
+            <div class="w-16 h-16 rounded-full border-4 border-gray-700 border-t-purple-500 animate-spin"></div>
+            {{-- Text --}}
+            <div class="text-center">
+                <p class="text-white text-lg font-semibold">Generating your blog post...</p>
+                <p class="text-gray-400 text-sm mt-1">This may take a few seconds</p>
+            </div>
+            {{-- Animated dots --}}
+            <div class="flex gap-2">
+                <div class="w-2 h-2 rounded-full bg-purple-500 animate-bounce" style="animation-delay: 0ms"></div>
+                <div class="w-2 h-2 rounded-full bg-purple-500 animate-bounce" style="animation-delay: 150ms"></div>
+                <div class="w-2 h-2 rounded-full bg-purple-500 animate-bounce" style="animation-delay: 300ms"></div>
+            </div>
+        </div>
+    </div>
+
 @endsection
